@@ -174,6 +174,16 @@ async def compose_pull(
     )
 
 
+async def podman_image_exists_locally(image: str) -> bool:
+    """Check whether an image exists in the local Podman image store."""
+    result = await subprocess(
+        ["podman", "image", "exists", image],
+        capture_output=True,
+        timeout=30,
+    )
+    return result.success
+
+
 async def compose_services(project: ComposeProject) -> dict[str, ComposeService]:
     """Parse services from the project's compose file."""
     if not project.config:
