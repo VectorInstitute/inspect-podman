@@ -40,6 +40,7 @@ from .compose import (
     compose_services,
     compose_up,
     compose_wait_for_health,
+    podman_image_exists_locally,
     podman_ps,
 )
 from .internal import build_internal_image, is_internal_image
@@ -98,6 +99,9 @@ class PodmanSandboxEnvironment(SandboxEnvironment):
                 if image and is_internal_image(image):
                     await build_internal_image(image)
                 elif service.get("build") is None and service.get("x-local") is None:
+                    if image and await podman_image_exists_locally(image):
+                        print(f"Service {name}: using local image '{image}'.")
+                        continue
                     pull_result = await compose_pull(name, project)
                     if not pull_result.success:
                         image_name = service.get("image", "(unknown)")
